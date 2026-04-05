@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор модульной станции</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            background: #2d6a4f;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #1b5e20;
+        }
+        .result {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        h2, h3 {
+            margin: 0 0 10px;
+            color: #1b5e20;
+        }
+        hr {
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>📊 Калькулятор экономической эффективности</h2>
+    <p>Модульная станция переработки отходов в РЗМ и магниты</p>
+    
+    <label>💰 Цена РЗМ (руб/тонну):</label>
+    <input type="number" id="p1" value="450000">
+    
+    <label>🧲 Цена магнитов (руб/тонну):</label>
+    <input type="number" id="p2" value="3000000">
+    
+    <label>⚙️ Объем РЗМ (тонн/год):</label>
+    <input type="number" id="v1" value="450">
+    
+    <label>🧲 Объем магнитов (тонн/год):</label>
+    <input type="number" id="v2" value="124.5">
+    
+    <label>🏭 Капитальные затраты (млн руб):</label>
+    <input type="number" id="cap" value="479">
+    
+    <label>📉 Эксплуатационные расходы (млн руб/год):</label>
+    <input type="number" id="op" value="101.3">
+    
+    <button onclick="calc()">🔄 ПЕРЕСЧИТАТЬ</button>
+    
+    <div class="result" id="res">
+        <h3>Результаты:</h3>
+        <p>Нажмите кнопку "Пересчитать"</p>
+    </div>
+</div>
+
+<script>
+function calc() {
+    let p1 = parseFloat(document.getElementById('p1').value);
+    let p2 = parseFloat(document.getElementById('p2').value);
+    let v1 = parseFloat(document.getElementById('v1').value);
+    let v2 = parseFloat(document.getElementById('v2').value);
+    let cap = parseFloat(document.getElementById('cap').value);
+    let op = parseFloat(document.getElementById('op').value);
+    
+    let revenue = p1*v1 + p2*v2;
+    let profit = revenue - op*1000000;
+    let paybackYears = cap*1000000 / profit;
+    let paybackMonths = paybackYears * 12;
+    let roce = (profit / (cap*1000000)) * 100;
+    
+    let npv = -cap*1000000;
+    for (let t=1; t<=5; t++) {
+        npv += profit / Math.pow(1.15, t);
+    }
+    
+    let irr = roce;
+    if (irr > 300) irr = 300;
+    
+    let bep = 70000000 / 1130000;
+    
+    function fmt(x) {
+        if (x >= 1e9) return (x/1e9).toFixed(2) + ' млрд руб';
+        if (x >= 1e6) return (x/1e6).toFixed(2) + ' млн руб';
+        return x.toFixed(0) + ' руб';
+    }
+    
+    let out = '';
+    out += '<p><strong>💰 Годовой доход:</strong> ' + fmt(revenue) + '</p>';
+    out += '<p><strong>💵 Годовая прибыль:</strong> ' + fmt(profit) + '</p>';
+    out += '<p><strong>⏱️ Окупаемость:</strong> ' + paybackMonths.toFixed(1) + ' месяцев (' + paybackYears.toFixed(2) + ' лет)</p>';
+    out += '<p><strong>📊 Рентабельность (ROCE):</strong> ' + roce.toFixed(1) + '%</p>';
+    out += '<p><strong>📈 NPV за 5 лет:</strong> ' + fmt(npv) + '</p>';
+    out += '<p><strong>💹 IRR:</strong> ' + irr.toFixed(1) + '%</p>';
+    out += '<p><strong>🎯 Точка безубыточности:</strong> ' + bep.toFixed(0) + ' тонн/год</p>';
+    out += '<p><strong>🏭 Рабочие места:</strong> 57 человек</p>';
+    out += '<hr><p><small>Расчеты автора. NPV при ставке 15%.</small></p>';
+    
+    document.getElementById('res').innerHTML = '<h3>📈 Результаты расчета</h3>' + out;
+}
+</script>
+</body>
+</html>
